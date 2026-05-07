@@ -1,15 +1,17 @@
 package com.example.security.service;
 
 import java.util.Collection;
+import java.util.Set;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-
+import com.example.security.entities.Role;
 import com.example.security.entities.User;
 import com.example.security.repository.UserRepository;
 
@@ -22,6 +24,7 @@ public class UserServiveImpl implements UserDetailsService {
     private final UserRepository userRepository;
     
     
+
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email) 
@@ -41,5 +44,6 @@ public class UserServiveImpl implements UserDetailsService {
                 .map(role -> new SimpleGrantedAuthority(role.name()))
                 .collect(java.util.stream.Collectors.toList()) ;
     }
+
     
 }

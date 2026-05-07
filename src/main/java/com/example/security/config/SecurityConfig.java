@@ -26,15 +26,14 @@ public class SecurityConfig {
     private final UserServiveImpl userServiveImpl;
     private final CustomAuthEntryPoint customAuthEntryPoint;
     private final JwtAuthFilter jwtAuthFilter;
-    
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public DaoAuthenticationProvider authenticationProvider(){
-
+    public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userServiveImpl);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
@@ -42,22 +41,22 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        
         return config.getAuthenticationManager();
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
 
-        http.csrf(csrf -> csrf.disable())
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/**").permitAll()
-        .anyRequest().authenticated())
-        .authenticationProvider(authenticationProvider())
-        .exceptionHandling(exception -> exception.authenticationEntryPoint(customAuthEntryPoint))
-        .authenticationProvider(authenticationProvider())
-        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class) ;
-        return http.build() ;
+                        .anyRequest().authenticated())
+                .authenticationProvider(authenticationProvider()) // ✅ sirf ek baar
+                .exceptionHandling(exception -> exception.authenticationEntryPoint(customAuthEntryPoint))
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
     }
 }
-
